@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrettyQuizCodes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ===== LOADING SCREEN ===== -->
+<div id="loading-screen" class="screen active">
+  <div class="loading-box">
+    <h1>PrettyQuizCodes</h1>
+    <p>Loading...</p>
+  </div>
+</div>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen" class="screen">
+  <div class="auth-box">
+    <h2 id="auth-title">Sign In</h2>
+    <input type="email" id="auth-email" placeholder="Email" autocomplete="email">
+    <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password">
+    <div id="auth-error" class="auth-error"></div>
+    <button id="auth-submit-btn" class="btn btn-primary btn-full" onclick="handleAuth()">Sign In</button>
+    <p id="auth-toggle-text" class="auth-toggle">
+      Don't have an account? <a href="#" onclick="toggleAuthMode()">Sign up</a>
+    </p>
+    <p class="auth-forgot"><a href="#" onclick="sendPasswordReset()">Forgot password?</a></p>
+  </div>
+</div>
+
+<!-- ===== LICENSE SCREEN ===== -->
+<div id="license-screen" class="screen">
+  <div class="license-box">
+    <h2>License Required</h2>
+    <p>Your account does not have an active license. Enter your license key below or contact support.</p>
+    <input type="text" id="license-key-input-screen" placeholder="Enter license key">
+    <div id="license-error" class="auth-error"></div>
+    <button class="btn btn-primary btn-full" onclick="saveLicenseFromScreen()">Activate License</button>
+    <button class="btn btn-ghost btn-full" onclick="checkLicenseAgain()">Check Again</button>
+    <button class="btn btn-ghost btn-full" onclick="handleLogout()">Logout</button>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app" class="screen">
+
+  <!-- TOP NAV -->
+  <header class="top-nav">
+    <div class="top-nav-left">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <span class="app-logo">PrettyQuizCodes</span>
+    </div>
+    <nav class="top-nav-tabs">
+      <button class="nav-tab active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
+      <button class="nav-tab" data-tab="quiz" onclick="showTab('quiz')">Quiz Builder</button>
+      <button class="nav-tab" data-tab="effects" onclick="showTab('effects')">Effects</button>
+      <button class="nav-tab" data-tab="vault" onclick="showTab('vault')">Vault</button>
+      <button class="nav-tab" data-tab="snapshots" onclick="showTab('snapshots')">Snapshots</button>
+      <button class="nav-tab" data-tab="library" onclick="showTab('library')">Library</button>
+      <button class="nav-tab" data-tab="faq" onclick="showTab('faq')">FAQ</button>
+    </nav>
+    <div class="top-nav-right">
+      <span id="save-indicator" class="save-indicator">SAVED</span>
+      <span id="pts-display" class="pts-display">0 pts</span>
+      <span id="user-email-display" class="user-email"></span>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('modal-settings')">⚙</button>
+      <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <h3>Sub-Accounts</h3>
+      <button class="btn btn-accent btn-sm" onclick="openModal('modal-add-sa')">+ Add</button>
+    </div>
+    <div id="sa-list" class="sa-list">
+      <div class="sa-empty">
+        <div class="sa-empty-icon">📁</div>
+        <p>No sub-accounts yet</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TAB: Dashboard -->
+    <div id="tab-dashboard" class="tab-content active">
+      <h2 class="tab-title">Dashboard</h2>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid" id="dashboard-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-sa-count">0</div>
+          <div class="stat-label">Sub-Accounts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-quiz-count">0</div>
+          <div class="stat-label">Total Quizzes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-codes-count">0</div>
+          <div class="stat-label">Codes Generated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-lib-count">0</div>
+          <div class="stat-label">Library Templates</div>
+        </div>
+      </div>
+
+      <!-- GHL Compliance Rules -->
+      <div class="card">
+        <h3 class="card-title">GHL Compliance Rules</h3>
+        <p class="card-subtitle">All generated code follows these 8 rules for GoHighLevel compatibility.</p>
+        <div id="compliance-rules" class="compliance-rules"></div>
+      </div>
+
+      <!-- Resources -->
+      <div class="card">
+        <h3 class="card-title">Resources</h3>
+        <div id="resources-grid" class="resources-grid"></div>
+      </div>
+
+      <!-- Tier 2 Upsell -->
+      <div id="tier2-upsell" class="upsell-banner" style="display:none;">
+        <div class="upsell-content">
+          <h3>Upgrade to Tier 2</h3>
+          <p>Unlock landing pages, webpages, and premium skins.</p>
+          <button class="btn btn-accent" onclick="openModal('modal-tier2')">Learn More</button>
+        </div>
+      </div>
+
+      <!-- Community Library Preview -->
+      <div class="card">
+        <h3 class="card-title">Community Library Progress</h3>
+        <div id="key-progress-dashboard" class="key-progress"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Quiz Builder -->
+    <div id="tab-quiz" class="tab-content">
+      <!-- No quiz selected state -->
+      <div id="quiz-empty" class="quiz-empty-state">
+        <h2>Quiz Builder</h2>
+        <p>Select a quiz from the sidebar or create a new one.</p>
+        <button class="btn btn-primary" onclick="openModal('modal-add-quiz')">+ New Quiz</button>
+      </div>
+
+      <!-- Quiz workspace (shown when quiz is loaded) -->
+      <div id="quiz-workspace" style="display:none;">
+        <div class="quiz-header">
+          <h2 id="quiz-name-display">Quiz Name</h2>
+          <div class="quiz-header-actions">
+            <button class="btn btn-accent" onclick="generateAllCodes()">⚡ GENERATE ALL CODES</button>
+            <button class="btn btn-ghost btn-sm" onclick="manualSave()">💾 Save</button>
+            <button class="btn btn-ghost btn-sm" onclick="openModal('modal-rename-quiz')">✏ Rename</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDeleteQuiz()">🗑 Delete</button>
+          </div>
+        </div>
+
+        <!-- Quiz Settings Panel -->
+        <div class="card quiz-settings-card">
+          <div class="card-header" onclick="toggleAccordion('quiz-settings-body')">
+            <h3>Quiz Settings</h3>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div id="quiz-settings-body" class="accordion-body active">
+            <div class="settings-grid">
+              <div class="setting-group">
+                <label>Agent Photo URL</label>
+                <input type="text" id="qs-agent-photo" placeholder="https://..." onchange="updateSetting('agent_photo', this.value)">
+              </div>
+              <div class="setting-group">
+                <label>Agent Name</label>
+                <input type="text" id="qs-agent-name" placeholder="John Smith" onchange="updateSetting('agent_name', this.value)">
+              </div>
+              <div class="setting-group">
+                <label>Agent Title</label>
+                <input type="text" id="qs-agent-title" placeholder="Real Estate Expert" onchange="updateSetting('agent_title', this.value)">
+              </div>
+              <div class="setting-group">
+                <label>Brokerage / Company</label>
+                <input type="text" id="qs-brokerage" placeholder="ABC Realty" onchange="updateSetting('brokerage', this.value)">
+              </div>
+              <div class="setting-group">
+                <label>Logo URL</label>
+                <input type="text" id="qs-logo" placeholder="https://..." onchange="updateSetting('logo_url', this.value)">
+              </div>
+              <div class="setting-group">
+                <label>Primary Color</label>
+                <div class="color-input-row">
+                  <input type="color" id="qs-color1" value="#00e5ff" onchange="updateSetting('color_primary', this.value)">
+                  <input type="text" id="qs-color1-hex" value="#00e5ff" onchange="updateSetting('color_primary', this.value); document.getElementById('qs-color1').value=this.value;">
+                </div>
+              </div>
+              <div class="setting-group">
+                <label>Secondary Color</label>
+                <div class="color-input-row">
+                  <input type="color" id="qs-color2" value="#1a1a2e" onchange="updateSetting('color_secondary', this.value)">
+                  <input type="text" id="qs-color2-hex" value="#1a1a2e" onchange="updateSetting('color_secondary', this.value); document.getElementById('qs-color2').value=this.value;">
+                </div>
+              </div>
+              <div class="setting-group">
+                <label>Accent Color</label>
+                <div class="color-input-row">
+                  <input type="color" id="qs-color3" value="#ff6b35" onchange="updateSetting('color_accent', this.value)">
+                  <input type="text" id="qs-color3-hex" value="#ff6b35" onchange="updateSetting('color_accent', this.value); document.getElementById('qs-color3').value=this.value;">
+                </div>
+              </div>
+              <div class="setting-group">
+                <label>Background Color</label>
+                <div class="color-input-row">
+                  <input type="color" id="qs-color4" value="#0a0f1a" onchange="updateSetting('color_bg', this.value)">
+                  <input type="text" id="qs-color4-hex" value="#0a0f1a" onchange="updateSetting('color_bg', this.value); document.getElementById('qs-color4').value=this.value;">
+                </div>
+              </div>
+              <div class="setting-group">
+                <label>Terms of Service URL</label>
+                <input type="text" id="qs-terms-url" placeholder="https://..." onchange="updateSetting('terms_url', this.value)">
+              </div>
+              <div class="setting-group">
+                <label>Privacy Policy URL</label>
+                <input type="text" id="qs-privacy-url" placeholder="https://..." onchange="updateSetting('privacy_url', this.value)">
+              </div>
+              <div class="setting-group">
+                <label>Terms Checkbox GHL Selector</label>
+                <input type="text" id="qs-terms-selector" placeholder="#terms_consent" onchange="updateSetting('terms_selector', this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Cards Container -->
+        <div id="question-cards" class="question-cards"></div>
+
+        <!-- Loader Code Section -->
+        <div class="card" id="loader-code-section" style="display:none;">
+          <h3>Loader Code</h3>
+          <p class="card-subtitle">Paste this into your GHL survey's Custom CSS field to show a loading screen.</p>
+          <div class="code-output">
+            <div class="code-output-header">
+              <span>Loader Code</span>
+              <button class="btn btn-sm btn-ghost" onclick="copyToClipboard(STATE.currentQuiz.loader_code, 'Loader code')">📋 Copy</button>
+            </div>
+            <textarea id="loader-code-output" class="code-textarea" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Effects -->
+    <div id="tab-effects" class="tab-content">
+      <h2 class="tab-title">Effects Library</h2>
+      <p class="tab-subtitle">Copy-paste effects to enhance your quiz funnels. Works with any GHL survey.</p>
+      <div id="effects-list" class="effects-list"></div>
+    </div>
+
+    <!-- TAB: Vault -->
+    <div id="tab-vault" class="tab-content">
+      <h2 class="tab-title">Vault</h2>
+      <div class="vault-header">
+        <p class="tab-subtitle">Unlock premium skins with your points.</p>
+        <div class="vault-points">
+          <span>Your Points:</span>
+          <span id="vault-pts" class="vault-pts-value">0</span>
+        </div>
+      </div>
+      <div id="vault-grid" class="vault-grid"></div>
+    </div>
+
+    <!-- TAB: Snapshots -->
+    <div id="tab-snapshots" class="tab-content">
+      <h2 class="tab-title">Snapshots</h2>
+      <p class="tab-subtitle">One-click GHL snapshot installs for quiz survey systems.</p>
+      <div id="snapshots-grid" class="snapshots-grid"></div>
+    </div>
+
+    <!-- TAB: Library -->
+    <div id="tab-library" class="tab-content">
+      <h2 class="tab-title">Community Library</h2>
+      <div class="library-header">
+        <div class="library-filters">
+          <input type="text" id="library-search" placeholder="Search templates..." oninput="filterLibrary()">
+          <select id="library-niche-filter" onchange="filterLibrary()">
+            <option value="">All Niches</option>
+          </select>
+        </div>
+        <div class="library-actions">
+          <button class="btn btn-primary" onclick="openModal('modal-submit-library')">Submit Quiz</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-redeem-key')">Redeem Key</button>
+        </div>
+      </div>
+
+      <!-- Key Progress -->
+      <div class="card">
+        <h3 class="card-title">Contributor Key Progress</h3>
+        <div id="key-progress-library" class="key-progress"></div>
+      </div>
+
+      <!-- Library Grid -->
+      <div id="library-grid" class="library-grid"></div>
+
+      <!-- My Submissions -->
+      <div class="card">
+        <h3 class="card-title">My Submissions</h3>
+        <div id="my-submissions" class="submissions-list"></div>
+      </div>
+
+      <!-- Admin Review Queue (hidden unless admin) -->
+      <div id="admin-review-section" class="card" style="display:none;">
+        <h3 class="card-title">Admin: Review Queue</h3>
+        <div id="review-queue" class="submissions-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB: FAQ -->
+    <div id="tab-faq" class="tab-content">
+      <h2 class="tab-title">FAQ</h2>
+      <p class="tab-subtitle">Frequently asked questions about PrettyQuizCodes.</p>
+      <div id="faq-list" class="faq-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Modal: Add Sub-Account -->
+<div class="modal-overlay" id="modal-add-sa">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Sub-Account</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-sa')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>Sub-Account Name</label>
+        <input type="text" id="sa-name-input" placeholder="e.g. John Smith Real Estate">
+      </div>
+      <div class="setting-group">
+        <label>GHL Identifier (optional)</label>
+        <input type="text" id="sa-ghl-id-input" placeholder="e.g. location ID">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-sa')">Cancel</button>
+      <button class="btn btn-primary" onclick="createSubAccount()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Rename Sub-Account -->
+<div class="modal-overlay" id="modal-rename-sa">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Rename Sub-Account</h3>
+      <button class="modal-close" onclick="closeModal('modal-rename-sa')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>New Name</label>
+        <input type="text" id="sa-rename-input">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rename-sa')">Cancel</button>
+      <button class="btn btn-primary" onclick="renameSubAccount()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Quiz -->
+<div class="modal-overlay" id="modal-add-quiz">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>Create New Quiz</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-quiz')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Step 1: Select Sub-Account -->
+      <div id="add-quiz-step1">
+        <h4>Select Sub-Account</h4>
+        <select id="add-quiz-sa-select" class="select-full"></select>
+      </div>
+      <!-- Step 2: Pick Template -->
+      <div id="add-quiz-step2">
+        <h4>Choose Template</h4>
+        <div id="template-picker" class="template-picker"></div>
+      </div>
+      <!-- Step 3: Style Mode -->
+      <div id="add-quiz-step3">
+        <h4>Style Mode</h4>
+        <div class="style-chooser">
+          <div class="style-option active" data-style="brand" onclick="selectStyleMode('brand')">
+            <div class="style-option-icon">🎨</div>
+            <h5>Brand Colors</h5>
+            <p>Use your custom brand colors</p>
+          </div>
+          <div class="style-option" data-style="skin" onclick="selectStyleMode('skin')">
+            <div class="style-option-icon">✨</div>
+            <h5>Vault Skin</h5>
+            <p>Use a skin from the vault</p>
+          </div>
+        </div>
+      </div>
+      <!-- Quiz Name -->
+      <div class="setting-group" style="margin-top:1rem;">
+        <label>Quiz Name</label>
+        <input type="text" id="add-quiz-name" placeholder="e.g. Realtor Quiz - John Smith">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-quiz')">Cancel</button>
+      <button class="btn btn-primary" onclick="addQuizFromTemplate()">Create Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Rename Quiz -->
+<div class="modal-overlay" id="modal-rename-quiz">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Rename Quiz</h3>
+      <button class="modal-close" onclick="closeModal('modal-rename-quiz')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>New Name</label>
+        <input type="text" id="quiz-rename-input">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rename-quiz')">Cancel</button>
+      <button class="btn btn-primary" onclick="renameQuiz()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Settings -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Settings</h3>
+      <button class="modal-close" onclick="closeModal('modal-settings')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>Display Name</label>
+        <input type="text" id="settings-display-name">
+      </div>
+      <div class="setting-group">
+        <label>Email</label>
+        <input type="email" id="settings-email" disabled>
+      </div>
+      <hr>
+      <button class="btn btn-ghost btn-full" onclick="openModal('modal-manage-license'); closeModal('modal-settings');">Manage License</button>
+      <button class="btn btn-ghost btn-full" onclick="openModal('modal-reset-password'); closeModal('modal-settings');">Change Password</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-settings')">Close</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Manage License -->
+<div class="modal-overlay" id="modal-manage-license">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Manage License</h3>
+      <button class="modal-close" onclick="closeModal('modal-manage-license')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>License Key</label>
+        <input type="text" id="license-key-input" placeholder="Enter license key">
+      </div>
+      <p id="license-status" class="license-status"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-manage-license')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLicense()">Save License</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Reset Password -->
+<div class="modal-overlay" id="modal-reset-password">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Change Password</h3>
+      <button class="modal-close" onclick="closeModal('modal-reset-password')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>New Password</label>
+        <input type="password" id="new-password-input" placeholder="Min 6 characters">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-reset-password')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewPassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Tier 2 Info -->
+<div class="modal-overlay" id="modal-tier2">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tier 2 Upgrade</h3>
+      <button class="modal-close" onclick="closeModal('modal-tier2')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Tier 2 unlocks landing pages, webpages, and premium vault skins. One-time purchase, lifetime access.</p>
+      <ul>
+        <li>All Tier 1 features</li>
+        <li>Landing page code generation</li>
+        <li>Webpage code generation</li>
+        <li>Premium Tier 2 vault skins</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-tier2')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Submit to Library -->
+<div class="modal-overlay" id="modal-submit-library">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Submit to Community Library</h3>
+      <button class="modal-close" onclick="closeModal('modal-submit-library')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label>Quiz Name</label>
+        <input type="text" id="submit-quiz-name" placeholder="e.g. Luxury Realtor Quiz">
+      </div>
+      <div class="setting-group">
+        <label>Niche</label>
+        <input type="text" id="submit-niche" placeholder="e.g. Real Estate, Chiropractic">
+      </div>
+      <div class="setting-group">
+        <label>Select Quiz to Submit</label>
+        <select id="submit-quiz-select" class="select-full"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-submit-library')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitToLibrary()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Redeem Key -->
+<div class="modal-overlay" id="modal-redeem-key">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Redeem Contributor Key</h3>
+      <button class="modal-close" onclick="closeModal('modal-redeem-key')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Contributor keys are earned when your library submissions are approved. Collect 10 keys to unlock a free license for a friend.</p>
+      <div id="redeem-key-status"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-redeem-key')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirm Delete -->
+<div class="modal-overlay" id="modal-confirm-delete">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="confirm-delete-title">Confirm Delete</h3>
+      <button class="modal-close" onclick="closeModal('modal-confirm-delete')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-delete-msg">Are you sure? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirm-delete')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-delete-btn" onclick="">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING OVERLAY ===== -->
+<div id="onboarding-overlay" class="onboarding-overlay">
+  <div class="onboarding-box">
+    <div class="onboarding-progress">
+      <div class="onboarding-progress-bar" id="onboarding-progress-bar"></div>
+    </div>
+    <div id="onboarding-step-content" class="onboarding-content"></div>
+    <div class="onboarding-footer">
+      <span id="onboarding-pts" class="onboarding-pts"></span>
+      <button class="btn btn-primary" id="onboarding-next-btn" onclick="nextOnboardingStep()">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DEPLOY GUIDE OVERLAY ===== -->
+<div id="deploy-guide-overlay" class="guide-overlay">
+  <div class="guide-box">
+    <div class="guide-header">
+      <h3>Deploy Guide</h3>
+      <button class="modal-close" onclick="closeGuide('deploy-guide-overlay')">✕</button>
+    </div>
+    <div id="deploy-guide-content" class="guide-content"></div>
+  </div>
+</div>
+
+<!-- ===== CONTRIBUTOR KEY GUIDE OVERLAY ===== -->
+<div id="contributor-guide-overlay" class="guide-overlay">
+  <div class="guide-box">
+    <div class="guide-header">
+      <h3>Contributor Key Guide</h3>
+      <button class="modal-close" onclick="closeGuide('contributor-guide-overlay')">✕</button>
+    </div>
+    <div id="contributor-guide-content" class="guide-content"></div>
+  </div>
+</div>
+
+<!-- ===== TOASTS ===== -->
+<div id="toast" class="toast"></div>
+<div id="pts-toast" class="pts-toast"></div>
+
+<!-- ===== SCRIPTS ===== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/subaccount.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/codegen.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/vault.js"></script>
+<script src="js/snapshots.js"></script>
+<script src="js/library.js"></script>
+<script src="js/faq.js"></script>
+<script src="js/onboarding.js"></script>
+<script>
+  /* Boot */
+  document.addEventListener('DOMContentLoaded', () => {
+    initAuth();
+  });
+</script>
+
+</body>
+</html>
