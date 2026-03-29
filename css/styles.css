@@ -487,12 +487,12 @@ select { cursor: pointer; }
   justify-content: center; align-items: center;
 }
 .modal-overlay.active { display: flex; }
-.modal-box {
+.modal-box, .modal {
   background: var(--bg-card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); width: 520px; max-width: 90vw;
   max-height: 85vh; overflow-y: auto;
 }
-.modal-box.wide { width: 700px; }
+.modal-box.wide, .modal.modal-lg { width: 700px; }
 .modal-header {
   display: flex; justify-content: space-between; align-items: center;
   padding: 20px 24px; border-bottom: 1px solid var(--border);

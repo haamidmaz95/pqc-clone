@@ -477,8 +477,7 @@ const compileAndSave = async (qIndex) => {
 };
 
 /* Hook: open add-quiz modal populates SA select + template picker */
-const _origOpenModal = openModal;
-const openModalHooked = (id) => {
+_modalHooks.push((id) => {
   if (id === 'modal-add-quiz') {
     populateAddQuizSaSelect();
     renderTemplatePicker();
@@ -494,7 +493,4 @@ const openModalHooked = (id) => {
     document.getElementById('license-key-input').value = STATE.profile.license_key || '';
     document.getElementById('license-status').textContent = STATE.profile.license_active ? 'License Active' : 'License Inactive';
   }
-  _origOpenModal(id);
-};
-/* Replace openModal globally */
-window.openModal = openModalHooked;
+});

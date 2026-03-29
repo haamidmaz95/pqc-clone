@@ -18,7 +18,9 @@ const showTab = (tabName) => {
 };
 
 /* ---------- Modal Management ---------- */
+const _modalHooks = [];
 const openModal = (id) => {
+  _modalHooks.forEach(fn => fn(id));
   const m = document.getElementById(id);
   if (m) { m.classList.add('active'); document.body.classList.add('modal-open'); }
 };
